@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Calorie Calculator — Recipe & Meal Planner (Variant 2)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="/">Meal Calorie Calculator</a>
+      <nav>
+        <a href="/">Calculator</a>
+        <a href="/api/history">History JSON</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>Daily Calorie Need Calculator</h1>
+      <p>Calculate your BMR (Mifflin–St Jeor), daily calorie maintenance, and weight goals for meal planning.</p>
+
+      <form method="POST" action="/calculate" class="form-grid two-col">
+        <div class="field">
+          <label for="sex">Biological sex</label>
+          <select id="sex" name="sex" required>
+            <option value="">Select sex</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="age">Age (years)</label>
+          <input id="age" name="age" type="number" min="10" max="120" step="1" required />
+        </div>
+
+        <div class="field">
+          <label for="weight">Weight (kg)</label>
+          <input id="weight" name="weight" type="number" min="25" max="350" step="0.1" required />
+        </div>
+
+        <div class="field">
+          <label for="height">Height (cm)</label>
+          <input id="height" name="height" type="number" min="100" max="250" step="0.1" required />
+        </div>
+
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="activity">Activity level</label>
+          <select id="activity" name="activity" required>
+            <option value="">Select activity level</option>
+            <option value="sedentary">Sedentary (1.2×)</option>
+            <option value="light">Lightly active (1.375×)</option>
+            <option value="moderate">Moderately active (1.55×)</option>
+            <option value="active">Very active (1.725×)</option>
+            <option value="very_active">Extra active (1.9×)</option>
+          </select>
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+          <button type="submit">Calculate Calories</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    Алихан Кадашов · Student ID: 251454 · Variant 2 (Recipe Book and Meal Planner)
+  </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "wt2-recipe-kadashov",
+  "version": "1.0.0",
+  "description": "Variant 2 (Recipe Book and Meal Planner) — daily calorie need calculator with plain Node.js HTTP server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {},
+  "author": "Alikhan Kadashov",
+  "license": "ISC"
+}
