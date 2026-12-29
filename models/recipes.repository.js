@@ -1,51 +1,121 @@
-const fs = require('node:fs/promises');
-const path = require('node:path');
+const { query, pool } = require('../db/pool');
 
-const FILE_PATH = path.join(process.cwd(), 'data', 'recipes.json');
+const RECIPE_COLUMNS = `
+  id,
+  title,
+  meal_type AS "mealType",
+  calories,
+  prep_minutes AS "prepMinutes",
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"
+`;
 
 async function readAll() {
-  try {
-    const raw = await fs.readFile(FILE_PATH, 'utf8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (err) {
-    if (err.code === 'ENOENT') return [];
-    throw err;
-  }
-}
-
-async function writeAll(items) {
-  await fs.mkdir(path.dirname(FILE_PATH), { recursive: true });
-  await fs.writeFile(FILE_PATH, JSON.stringify(items, null, 2), 'utf8');
+  const { rows } = await query(
+    `
+    SELECT ${RECIPE_COLUMNS}
+    FROM recipes
+    ORDER BY created_at DESC, id DESC
+    `
+  );
+  return rows;
 }
 
 async function findById(id) {
-  const items = await readAll();
-  return items.find((item) => item.id === id) || null;
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return null;
+  }
+
+  const { rows } = await query(
+    `
+    SELECT ${RECIPE_COLUMNS}
+    FROM recipes
+    WHERE id = $1
+    `,
+    [numericId]
+  );
+  if (!rows[0]) return null;
+
+  const [ingredientsRes, tagsRes] = await Promise.all([
+    query(
+      `
+      SELECT id, name, amount::float8 AS amount, unit
+      FROM ingredients
+      WHERE recipe_id = $1
+      ORDER BY id ASC
+      `,
+      [numericId]
+    ),
+    query(
+      `
+      SELECT t.id, t.name
+      FROM tags t
+      JOIN recipe_tags rt ON rt.tag_id = t.id
+      WHERE rt.recipe_id = $1
+      ORDER BY t.name ASC
+      `,
+      [numericId]
+    ),
+  ]);
+
+  return {
+    ...rows[0],
+    ingredients: ingredientsRes.rows,
+    tags: tagsRes.rows,
+  };
 }
 
-async function create(item) {
-  const items = await readAll();
-  items.push(item);
-  await writeAll(items);
-  return item;
+async function create(recipe) {
+  const { rows } = await query(
+    `
+    INSERT INTO recipes (title, meal_type, calories, prep_minutes)
+    VALUES ($1, $2, $3, $4)
+    RETURNING ${RECIPE_COLUMNS}
+    `,
+    [recipe.title, recipe.mealType, recipe.calories, recipe.prepMinutes]
+  );
+  return rows[0];
 }
 
-async function update(id, patch) {
-  const items = await readAll();
-  const idx = items.findIndex((item) => item.id === id);
-  if (idx === -1) return null;
-  items[idx] = { ...items[idx], ...patch };
-  await writeAll(items);
-  return items[idx];
+async function update(id, data) {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return null;
+  }
+
+  const { rows } = await query(
+    `
+    UPDATE recipes
+    SET
+      title = $2,
+      meal_type = $3,
+      calories = $4,
+      prep_minutes = $5,
+      updated_at = NOW()
+    WHERE id = $1
+    RETURNING ${RECIPE_COLUMNS}
+    `,
+    [numericId, data.title, data.mealType, data.calories, data.prepMinutes]
+  );
+  return rows[0] || null;
 }
 
 async function remove(id) {
-  const items = await readAll();
-  const next = items.filter((item) => item.id !== id);
-  if (next.length === items.length) return false;
-  await writeAll(next);
-  return true;
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return false;
+  }
+
+  const { rowCount } = await query('DELETE FROM recipes WHERE id = $1', [numericId]);
+  return rowCount > 0;
 }
 
-module.exports = { readAll, writeAll, findById, create, update, remove };
+module.exports = {
+  readAll,
+  findById,
+  create,
+  update,
+  remove,
+  pool,
+};
