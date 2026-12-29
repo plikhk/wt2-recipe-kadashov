@@ -1,0 +1,8 @@
+<%- include('../partials/header') %>
+<h1><%= recipe.title %></h1>
+<p>Type: <%= recipe.mealType %> · Calories: <%= recipe.calories %> · Prep: <%= recipe.prepMinutes %> min</p>
+<a href="/recipes/<%= recipe.id %>/edit">Edit</a>
+<form method="POST" action="/recipes/<%= recipe.id %>/delete" onsubmit="return confirm('Delete?')">
+  <button type="submit">Delete</button>
+</form>
+<%- include('../partials/footer') %>

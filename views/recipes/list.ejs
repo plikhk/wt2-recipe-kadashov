@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<% if (msg) { %><p>Status: <%= msg %></p><% } %>
+<form method="GET" action="/recipes">
+  <input name="q" value="<%= filters.q %>" placeholder="Search">
+  <select name="mealType">
+    <option value="">All</option>
+    <option value="breakfast" <%= filters.mealType === 'breakfast' ? 'selected' : '' %>>breakfast</option>
+    <option value="lunch" <%= filters.mealType === 'lunch' ? 'selected' : '' %>>lunch</option>
+    <option value="dinner" <%= filters.mealType === 'dinner' ? 'selected' : '' %>>dinner</option>
+    <option value="snack" <%= filters.mealType === 'snack' ? 'selected' : '' %>>snack</option>
+  </select>
+  <button type="submit">Filter</button>
+</form>
+<ul>
+  <% recipes.forEach((r) => { %>
+    <li><a href="/recipes/<%= r.id %>"><%= r.title %></a> (<%= r.mealType %>, <%= r.calories %> kcal)</li>
+  <% }) %>
+</ul>
+<%- include('../partials/footer') %>
