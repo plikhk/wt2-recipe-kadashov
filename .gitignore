@@ -1,3 +1,5 @@
 node_modules/
 .env
 data/history.json
+project.txt
+project-dump.txt

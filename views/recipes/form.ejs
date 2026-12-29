@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<h1><%= isEdit ? 'Edit Recipe' : 'New Recipe' %></h1>
+<% if (errors) { %>
+  <ul>
+    <% Object.entries(errors).forEach(([k, v]) => { %><li><%= k %>: <%= v %></li><% }) %>
+  </ul>
+<% } %>
+<form method="POST" action="<%= isEdit ? '/recipes/' + recipe.id : '/recipes' %>">
+  <label>Title <input name="title" minlength="2" maxlength="200" value="<%= recipe.title || '' %>" required></label><br>
+  <label>Meal Type
+    <select name="mealType">
+      <% ['breakfast','lunch','dinner','snack'].forEach((t) => { %>
+        <option value="<%= t %>" <%= recipe.mealType === t ? 'selected' : '' %>><%= t %></option>
+      <% }) %>
+    </select>
+  </label><br>
+  <label>Calories <input type="number" name="calories" min="1" max="5000" step="1" value="<%= recipe.calories || '' %>" required></label><br>
+  <label>Prep Minutes <input type="number" name="prepMinutes" min="1" max="600" step="1" value="<%= recipe.prepMinutes || '' %>" required></label><br>
+  <button type="submit">Save</button>
+</form>
+<%- include('../partials/footer') %>
